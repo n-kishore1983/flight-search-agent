@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: flight-search-agent
+  ai:
+    model:
+      embedding: gpt-4o
+    vectorstore:
+      chroma:
+        client:
+          host: http://localhost
+          port: 8000
+        initialize-schema: true
+        collection-name: flight-documents
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        model: gpt-4o
+      embedding:
+        model: ${app.embedding.openai.model-name:text-embedding-3-small}
+server:
+  port: 8084
+  servlet:
+    context-path: /flight-search-agent/a2a/
+serpapi:
+  api-key: ${GOOGLE_SERP_API_KEY:}
+  base-url: https://serpapi.com/search.json
+
