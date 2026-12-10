@@ -1,0 +1,110 @@
+# Flight Search Agent
+
+A Spring Boot AI agent that finds flights and exposes the capability to other agents over the
+[Agent2Agent (A2A) protocol](https://a2a-protocol.org/). Incoming natural-language requests are handled by a
+Spring AI `ChatClient` backed by OpenAI `gpt-4o`, which calls a `search_flights` tool that queries Google Flights
+through [SerpAPI](https://serpapi.com/google-flights-api).
+
+It is one of the remote agents orchestrated by [a2a-client](https://github.com/n-kishore1983/a2a-client), alongside
+[payment-agent](https://github.com/n-kishore1983/payment-agent).
+
+## Design
+
+```mermaid
+flowchart LR
+    Host[A2A client / host agent] -->|A2A JSON-RPC| Executor[DefaultAgentExecutor]
+    Executor --> Chat[Spring AI ChatClient]
+    Chat <-->|prompt and tool calls| OpenAI[OpenAI gpt-4o]
+    Chat -->|search_flights| Tools[SearchTools]
+    Tools -->|HTTPS| SerpAPI[SerpAPI Google Flights]
+```
+
+1. A host agent discovers this agent through its agent card at `/.well-known/agent-card.json`.
+2. The host sends a text message over A2A JSON-RPC.
+3. `DefaultAgentExecutor` passes the text to the `ChatClient`.
+4. The model extracts origin, destination, dates and travel class, then calls `search_flights`.
+5. `SearchTools` calls SerpAPI and returns `best_flights` and `other_flights`, which the model summarizes in its reply.
+
+## Agent card
+
+| Field | Value |
+|---|---|
+| Name | Flight Search Agent |
+| Skill | `search_flights` – one-way or round-trip search by origin, destination, departure date, optional return date and travel class |
+| Protocol version | 0.3.0 |
+| Transport | JSON-RPC |
+| Streaming / push notifications | Not supported |
+
+Example prompts:
+
+- `Find economy flights from JFK to LAX on 2026-12-15`
+- `Find business-class round-trip flights from SFO to LHR departing 2026-12-15 and returning 2026-12-22`
+
+## Tool: `search_flights`
+
+| Parameter | Required | Description |
+|---|---|---|
+| `origin` | Yes | Origin airport code, e.g. `DFW` |
+| `destination` | Yes | Destination airport code, e.g. `ORD` |
+| `departureDate` | Yes | `yyyy-MM-dd` |
+| `returnDate` | No | `yyyy-MM-dd`; omit for one-way trips |
+| `travelClass` | Yes | `economy`, `premium economy`, `business` or `first` |
+
+Prices are requested in USD.
+
+## Tech stack
+
+- Java 21, Spring Boot 4.1
+- Spring AI 2.0 (OpenAI chat model, tool calling)
+- Spring AI A2A server (`spring-ai-a2a-server-autoconfigure` 0.3.0)
+- SerpAPI Google Flights engine
+
+## Requirements
+
+- Java 21
+- An OpenAI API key
+- A SerpAPI key
+- A running [Chroma](https://www.trychroma.com/) instance on `localhost:8000` (the Chroma vector store starter is on the classpath and is auto-configured at startup)
+
+## Configuration
+
+| Environment variable | Purpose |
+|---|---|
+| `OPENAI_API_KEY` | OpenAI chat and embedding models |
+| `GOOGLE_SERP_API_KEY` | SerpAPI Google Flights search |
+
+Other settings live in `src/main/resources/application.yaml`. Set `app.agent.url` to override the URL advertised in
+the agent card (defaults to `http://localhost:<port><context-path>`).
+
+## Run
+
+```bash
+export OPENAI_API_KEY=your_openai_key
+export GOOGLE_SERP_API_KEY=your_serpapi_key
+
+# optional: start Chroma
+docker run -d -p 8000:8000 chromadb/chroma
+
+./mvnw spring-boot:run
+```
+
+The agent listens on `http://localhost:8084/flight-search-agent/a2a/`.
+
+Check the agent card:
+
+```bash
+curl http://localhost:8084/flight-search-agent/a2a/.well-known/agent-card.json
+```
+
+## Project structure
+
+```text
+src/main/java/com/learning/flightsearchagent/
+├── FlightSearchAgentApplication.java   # entry point
+├── configs/
+│   ├── AgentCardConfig.java            # A2A agent card and skill
+│   └── AppConfig.java                  # ChatClient, tools, AgentExecutor, embedding model
+├── domain/                             # SerpAPI request/response records
+└── services/
+    └── SearchTools.java                # search_flights tool
+```
