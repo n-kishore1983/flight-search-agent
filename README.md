@@ -96,6 +96,15 @@ Check the agent card:
 curl http://localhost:8084/flight-search-agent/a2a/.well-known/agent-card.json
 ```
 
+## Tests
+
+```bash
+./mvnw verify
+```
+
+Tests use mocks for OpenAI, Chroma and SerpAPI, so no API keys or running services are needed. `verify` writes a
+JaCoCo report to `target/site/jacoco/index.html` and fails the build if line or instruction coverage drops below 90%.
+
 ## Project structure
 
 ```text

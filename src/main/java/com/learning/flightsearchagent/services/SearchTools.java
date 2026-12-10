@@ -18,7 +18,15 @@ public class SearchTools {
     @Value("${serpapi.api-key:}")
     private String apiKey;
 
-    private final RestClient restClient = RestClient.create();
+    private final RestClient restClient;
+
+    public SearchTools() {
+        this(RestClient.create());
+    }
+
+    SearchTools(RestClient restClient) {
+        this.restClient = restClient;
+    }
 
     /**
      * Search for flights using SerpAPI Google Flights engine.
