@@ -83,7 +83,7 @@ export OPENAI_API_KEY=your_openai_key
 export GOOGLE_SERP_API_KEY=your_serpapi_key
 
 # optional: start Chroma
-docker run -d -p 8000:8000 chromadb/chroma
+docker run -d -p 127.0.0.1:8000:8000 chromadb/chroma
 
 ./mvnw spring-boot:run
 ```
