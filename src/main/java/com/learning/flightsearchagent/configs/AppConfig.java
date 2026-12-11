@@ -1,6 +1,7 @@
 package com.learning.flightsearchagent.configs;
 
 import com.learning.flightsearchagent.services.SearchTools;
+import com.learning.flightsearchagent.tools.TimingToolCallback;
 import io.a2a.server.agentexecution.AgentExecutor;
 import org.springaicommunity.a2a.server.executor.DefaultAgentExecutor;
 import org.springframework.ai.chat.client.ChatClient;
@@ -8,9 +9,13 @@ import org.springframework.ai.chat.client.ChatClientBuilderCustomizer;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.ai.openai.OpenAiEmbeddingOptions;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Arrays;
 
 @Configuration
 public class AppConfig {
@@ -33,12 +38,14 @@ public class AppConfig {
     }
 
     @Bean
-    ChatClientBuilderCustomizer addPaymentTools(SearchTools searchTools) {
+    ChatClientBuilderCustomizer addSearchTools(SearchTools searchTools) {
         String systemPrompt = """
                 The response should be in a meaningful format.
                 """;
-        return builder -> builder.defaultSystem(systemPrompt)
-                .defaultTools(searchTools);
+        ToolCallback[] timedToolCallbacks = Arrays.stream(ToolCallbacks.from(searchTools))
+                .map(TimingToolCallback::new)
+                .toArray(ToolCallback[]::new);
+        return builder -> builder.defaultSystem(systemPrompt).defaultTools(timedToolCallbacks);
     }
 
     @Bean

@@ -12,9 +12,11 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientBuilderCustomizer;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.RETURNS_SELF;
@@ -47,11 +49,11 @@ class AppConfigTest {
         SearchTools searchTools = new SearchTools();
         ChatClient.Builder builder = mock(ChatClient.Builder.class, RETURNS_SELF);
 
-        ChatClientBuilderCustomizer customizer = config.addPaymentTools(searchTools);
+        ChatClientBuilderCustomizer customizer = config.addSearchTools(searchTools);
         customizer.customize(builder);
 
         verify(builder).defaultSystem(anyString());
-        verify(builder).defaultTools(searchTools);
+        verify(builder).defaultTools(any(ToolCallback[].class));
     }
 
     @Test
