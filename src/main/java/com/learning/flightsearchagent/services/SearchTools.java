@@ -5,6 +5,7 @@ import com.learning.flightsearchagent.domain.FlightSearchRequest;
 import com.learning.flightsearchagent.domain.GoogleFlightsResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class SearchTools {
      * @return Raw JSON response as a String
      */
     @Tool(description = "Get flight search results from SerpAPI Google Flights engine", name = "search_flights")
+    @McpTool(description = "Get flight search results from SerpAPI Google Flights engine", name = "search_flights")
     public GoogleFlightsResponse searchFlights(FlightSearchRequest flightSearchRequest) {
         log.info("Starting flight search for {} -> {} on {} (tripType={}, travelClass={})",
                 flightSearchRequest.origin(),

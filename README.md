@@ -1,9 +1,11 @@
 # Flight Search Agent
 
 A Spring Boot AI agent that finds flights and exposes the capability to other agents over the
-[Agent2Agent (A2A) protocol](https://a2a-protocol.org/). Incoming natural-language requests are handled by a
-Spring AI `ChatClient` backed by OpenAI `gpt-4o`, which calls a `search_flights` tool that queries Google Flights
-through [SerpAPI](https://serpapi.com/google-flights-api).
+[Agent2Agent (A2A) protocol](https://a2a-protocol.org/) and to MCP clients over the
+[Model Context Protocol](https://modelcontextprotocol.io/) (Streamable HTTP). Incoming natural-language A2A
+requests are handled by a Spring AI `ChatClient` backed by OpenAI `gpt-4o`, which calls a `search_flights` tool
+that queries Google Flights through [SerpAPI](https://serpapi.com/google-flights-api); the same `search_flights`
+tool is also exposed directly over MCP.
 
 It is one of the remote agents orchestrated by [a2a-client](https://github.com/n-kishore1983/a2a-client), alongside
 [payment-agent](https://github.com/n-kishore1983/payment-agent).
@@ -95,6 +97,20 @@ Check the agent card:
 ```bash
 curl http://localhost:8084/flight-search-agent/a2a/.well-known/agent-card.json
 ```
+
+## MCP server
+
+The same `search_flights` tool is exposed over MCP using the Streamable HTTP transport:
+
+| Field | Value |
+|---|---|
+| Endpoint | `http://localhost:8084/flight-search-agent/a2a/mcp` |
+| Server name | `flight-search-agent` |
+| Tools | `search_flights` |
+
+Point any MCP client that supports Streamable HTTP at the endpoint above (the MCP endpoint shares the app's
+servlet context path `/flight-search-agent/a2a/`). To use the legacy SSE transport instead, set
+`spring.ai.mcp.server.protocol: sse`, which serves `/sse` and `/mcp/message` under the same context path.
 
 ## Tests
 
