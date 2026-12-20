@@ -74,6 +74,10 @@ Prices are requested in USD.
 |---|---|
 | `OPENAI_API_KEY` | OpenAI chat and embedding models |
 | `GOOGLE_SERP_API_KEY` | SerpAPI Google Flights search |
+| `MCP_OAUTH2_ENABLED` | Set to `true` to require OAuth2 Bearer JWT for MCP endpoints |
+| `MCP_OAUTH2_REQUIRED_SCOPE` | Required scope for MCP access (default: `mcp.read`) |
+| `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI` | OAuth2/OIDC issuer used to validate JWT access tokens |
+| `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI` | JWK Set endpoint used to validate JWTs when issuer discovery is not available |
 
 Other settings live in `src/main/resources/application.yaml`. Set `app.agent.url` to override the URL advertised in
 the agent card (defaults to `http://localhost:<port><context-path>`).
@@ -112,6 +116,27 @@ Point any MCP client that supports Streamable HTTP at the endpoint above (the MC
 servlet context path `/flight-search-agent/a2a/`). To use the legacy SSE transport instead, set
 `spring.ai.mcp.server.protocol: sse`, which serves `/sse` and `/mcp/message` under the same context path.
 
+### OAuth2 for MCP
+
+OAuth2 is supported via JWT Bearer tokens (resource-server mode). When enabled, only MCP endpoints are protected
+(`/mcp`, `/sse`, and `/mcp/message`); the agent card remains public.
+
+```bash
+export MCP_OAUTH2_ENABLED=true
+export MCP_OAUTH2_REQUIRED_SCOPE=mcp.read
+export SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://YOUR_ISSUER/
+```
+
+Use either `...JWT_ISSUER_URI` (preferred for OIDC discovery) or `...JWT_JWK_SET_URI`.
+When `MCP_OAUTH2_ENABLED=true`, one of these JWT settings is required at startup.
+
+Clients must send an access token that contains the required scope:
+
+```bash
+curl -H "Authorization: Bearer <access-token>" \
+  http://localhost:8084/flight-search-agent/a2a/mcp
+```
+
 ## Tests
 
 ```bash
@@ -128,7 +153,8 @@ src/main/java/com/learning/flightsearchagent/
 ├── FlightSearchAgentApplication.java   # entry point
 ├── configs/
 │   ├── AgentCardConfig.java            # A2A agent card and skill
-│   └── AppConfig.java                  # ChatClient, tools, AgentExecutor, embedding model
+│   ├── AppConfig.java                  # ChatClient, tools, AgentExecutor, embedding model
+│   └── McpOAuth2SecurityConfig.java    # Optional OAuth2 protection for MCP endpoints
 ├── domain/                             # SerpAPI request/response records
 └── services/
     └── SearchTools.java                # search_flights tool

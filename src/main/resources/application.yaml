@@ -33,4 +33,8 @@ server:
 serpapi:
   api-key: ${GOOGLE_SERP_API_KEY:}
   base-url: https://serpapi.com/search.json
-
+app:
+  security:
+    oauth2:
+      enabled: ${MCP_OAUTH2_ENABLED:true}
+      required-scope: ${MCP_OAUTH2_REQUIRED_SCOPE:mcp.read}
