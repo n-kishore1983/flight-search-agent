@@ -147,10 +147,14 @@ Tests use mocks for OpenAI, Chroma and SerpAPI, so no API keys or running servic
 JaCoCo report to `target/site/jacoco/index.html` and fails the build if line or instruction coverage drops below 90%.
 
 Live LLM response evaluation tests (`FlightSearchLlmEvaluatorTest`, using Spring AI `RelevancyEvaluator` and
-`FactCheckingEvaluator`) are skipped unless `OPENAI_API_KEY` is set:
+`FactCheckingEvaluator`) run against a local Ollama model managed by Testcontainers (`OllamaContainer`), so they do not
+consume OpenAI tokens. They require Docker and are skipped automatically when Docker is unavailable:
 
 ```bash
-OPENAI_API_KEY=your_openai_key ./mvnw test -Dtest=FlightSearchLlmEvaluatorTest
+./mvnw test -Dtest=FlightSearchLlmEvaluatorTest
+
+# Optional: override the Ollama model (default: llama3.2)
+OLLAMA_MODEL=qwen2.5:7b ./mvnw test -Dtest=FlightSearchLlmEvaluatorTest
 ```
 
 ## Project structure
