@@ -146,6 +146,13 @@ curl -H "Authorization: Bearer <access-token>" \
 Tests use mocks for OpenAI, Chroma and SerpAPI, so no API keys or running services are needed. `verify` writes a
 JaCoCo report to `target/site/jacoco/index.html` and fails the build if line or instruction coverage drops below 90%.
 
+Live LLM response evaluation tests (`FlightSearchLlmEvaluatorTest`, using Spring AI `RelevancyEvaluator` and
+`FactCheckingEvaluator`) are skipped unless `OPENAI_API_KEY` is set:
+
+```bash
+OPENAI_API_KEY=your_openai_key ./mvnw test -Dtest=FlightSearchLlmEvaluatorTest
+```
+
 ## Project structure
 
 ```text
